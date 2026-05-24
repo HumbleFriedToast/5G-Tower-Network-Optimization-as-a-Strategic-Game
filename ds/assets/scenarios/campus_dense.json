@@ -1,0 +1,32 @@
+{
+  "name": "Dense University Campus",
+  "map_width": 1000,
+  "map_height": 680,
+  "noise": 1.0,
+  "interference_coefficient": 0.72,
+  "alpha": 1.0,
+  "beta": 0.35,
+  "gamma": 0.08,
+  "min_power": 2.0,
+  "max_power": 40.0,
+  "min_bandwidth": 5.0,
+  "max_bandwidth": 100.0,
+  "cooperative": false,
+  "towers": [
+    {"id": 1, "x": 180, "y": 170, "power": 18, "bandwidth": 35, "channel": 1, "radius": 190},
+    {"id": 2, "x": 430, "y": 260, "power": 22, "bandwidth": 45, "channel": 2, "radius": 210},
+    {"id": 3, "x": 720, "y": 200, "power": 20, "bandwidth": 38, "channel": 3, "radius": 185},
+    {"id": 4, "x": 570, "y": 510, "power": 16, "bandwidth": 28, "channel": 1, "radius": 175}
+  ],
+  "users": [
+    {"id": 1, "x": 155, "y": 145, "demand_mbps": 24},
+    {"id": 2, "x": 218, "y": 210, "demand_mbps": 31},
+    {"id": 3, "x": 402, "y": 250, "demand_mbps": 45},
+    {"id": 4, "x": 465, "y": 305, "demand_mbps": 27},
+    {"id": 5, "x": 710, "y": 180, "demand_mbps": 36},
+    {"id": 6, "x": 772, "y": 232, "demand_mbps": 18},
+    {"id": 7, "x": 545, "y": 500, "demand_mbps": 41},
+    {"id": 8, "x": 610, "y": 560, "demand_mbps": 22}
+  ]
+}
+

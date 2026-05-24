@@ -1,0 +1,11 @@
+{
+  "name": "network-game-lab",
+  "version": "1.0.0",
+  "description": "5G game-theory network optimizer web app",
+  "author": "Network Game Lab",
+  "private": true,
+  "scripts": {
+    "dev": "python main.py",
+    "start": "python main.py"
+  }
+}

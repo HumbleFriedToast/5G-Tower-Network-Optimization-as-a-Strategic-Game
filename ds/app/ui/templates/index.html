@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>5G Game Theory Network Optimizer</title>
+  <link rel="preconnect" href="https://cdn.plot.ly" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]]
+      },
+      svg: { fontCache: "global" }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script defer src="/static/js/app.js"></script>
+</head>
+<body data-theme="paper">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">5G</div>
+      <div>
+        <h1>Network Game Lab</h1>
+        <p>Game-theoretic tower optimization</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Application sections">
+      <button class="tab active" data-tab="topology">Topology</button>
+      <button class="tab" data-tab="analytics">Analytics</button>
+      <button class="tab" data-tab="theory">Theory</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+    <div class="status-card">
+      <span>Equilibrium</span>
+      <strong id="equilibriumStatus">Checking</strong>
+      <small id="iterationStatus">Iteration 0</small>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <section id="topology" class="panel active">
+      <header class="topbar">
+        <div>
+          <h2 id="scenarioName">Research Demo Scenario</h2>
+          <p id="scenarioMeta">Loading scenario metrics</p>
+        </div>
+        <div class="actions">
+          <div class="profile-section">
+            <div class="profile-actions" aria-label="Topology profile controls">
+              <label>Profile
+                <select id="topologyProfileSelect"></select>
+              </label>
+              <button id="applyProfileBtn" type="button">Show Profile</button>
+              <button id="showNashProfileBtn" type="button">Nash Profile</button>
+              <button id="showParetoProfileBtn" type="button">Pareto Profile</button>
+            </div>
+            <div id="profileParametersContainer" class="profile-parameters"></div>
+          </div>
+          <button id="resetBtn">Randomize</button>
+        </div>
+      </header>
+
+      <div class="metric-grid">
+        <article><span>Total Utility</span><strong id="totalUtility">0.00</strong></article>
+        <article><span>Coverage</span><strong id="coverageRatio">0%</strong></article>
+        <article><span>Mean Interference</span><strong id="meanInterference">0.000</strong></article>
+        <article><span>Mode</span><strong id="gameMode">Non-cooperative</strong></article>
+      </div>
+      <div class="split">
+        <div class="plot-panel large"><div id="mapPlot"></div></div>
+        <aside class="inspector">
+          <h3>Tower Parameters</h3>
+          <select id="towerSelect" aria-label="Select tower"></select>
+          <div id="towerStats" class="stat-list"></div>
+          <label>Power <input id="powerInput" type="range" min="2" max="40" step="0.5" /></label>
+          <label>Bandwidth <input id="bandwidthInput" type="range" min="5" max="100" step="1" /></label>
+          <label>Coverage Radius <input id="radiusInput" type="range" min="60" max="320" step="5" disabled /></label>
+          <label>Channel <select id="channelInput"><option>1</option><option>2</option><option>3</option></select></label>
+          <button id="applyTowerBtn">Apply Tower Parameters</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="analytics" class="panel">
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <h3>Game Theory Matrix</h3>
+            <p>Select towers and run an analysis method.</p>
+          </div>
+          <label>Strategies per tower
+            <select id="strategyCountInput">
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+        </div>
+        <div id="matrixTowerPicker" class="tower-picker"></div>
+        <div class="toolbar algorithm-actions">
+          <button id="nashMatrixBtn">Find Nash Equilibrium</button>
+          <button id="paretoBtn">Find Pareto Frontier</button>
+          <button id="weightedScalBtn">Weighted Sum</button>
+          <button id="dominantBtn">Find Dominant Strategies</button>
+        </div>
+        <div id="payoffTable" class="payoff-table"></div>
+      </div>
+
+      <div class="analytics-subtabs" role="tablist" aria-label="Analytics detail views">
+        <button class="analytics-subtab active" data-analytics-tab="nashDetail" type="button">Nash Steps</button>
+        <button class="analytics-subtab" data-analytics-tab="paretoDetail" type="button">Pareto Steps</button>
+        <button class="analytics-subtab" data-analytics-tab="weightedScalDetail" type="button">Weighted Sum</button>
+      </div>
+
+      <div id="nashDetail" class="table-card analytics-detail active">
+        <div class="table-header">
+          <div>
+            <h3>Nash Matrix Search</h3>
+            <p>The animation scans every inspected payoff cell, tracks the current best response, and highlights Nash cells.</p>
+          </div>
+          <div class="matrix-controls">
+            <label>Row Tower <select id="rowTowerSelect"></select></label>
+            <label>Column Tower <select id="colTowerSelect"></select></label>
+            <label>Iterations <input id="nashStepsInput" type="number" min="1" max="30" value="12" /></label>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="nashPlayBtn">Play</button>
+          <button id="nashPauseBtn">Pause</button>
+          <button id="nashRestartBtn">Restart</button>
+        </div>
+        <div class="animation-bar">
+          <label>Animation Position
+            <input id="nashFrameInput" type="range" min="0" max="0" value="0" step="1" />
+          </label>
+          <strong id="nashFrameStatus">Iteration 0 of 0</strong>
+        </div>
+        <div class="legend-row">
+          <span class="legend current"></span> Current
+          <span class="legend path"></span> Visited
+          <span class="legend best"></span> Best response
+          <span class="legend candidate"></span> Current best
+          <span class="legend nash"></span> Nash
+        </div>
+        <div id="nashMatrix" class="matrix-grid"></div>
+        <div id="nashTrace" class="trace-list"></div>
+      </div>
+
+      <div id="paretoDetail" class="table-card analytics-detail">
+        <div class="table-header">
+          <div>
+            <h3>Pareto Matrix Search</h3>
+            <p>The animation compares payoff cells pairwise, marks dominated cells, and keeps Pareto-efficient cells.</p>
+          </div>
+          <div class="matrix-controls">
+            <label>Row Tower <select id="paretoRowTowerSelect"></select></label>
+            <label>Column Tower <select id="paretoColTowerSelect"></select></label>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="paretoPlayBtn">Play</button>
+          <button id="paretoPauseBtn">Pause</button>
+          <button id="paretoRestartBtn">Restart</button>
+        </div>
+        <div class="animation-bar">
+          <label>Animation Position
+            <input id="paretoFrameInput" type="range" min="0" max="0" value="0" step="1" />
+          </label>
+          <strong id="paretoFrameStatus">Step 0 of 0</strong>
+        </div>
+        <div class="legend-row">
+          <span class="legend current"></span> Candidate
+          <span class="legend challenger"></span> Compared cell
+          <span class="legend dominated"></span> Dominated
+          <span class="legend pareto"></span> Pareto efficient
+        </div>
+        <div id="paretoMatrix" class="matrix-grid"></div>
+        <div id="paretoTrace" class="trace-list"></div>
+      </div>
+
+      <div id="weightedScalDetail" class="table-card analytics-detail">
+        <div class="table-header">
+          <div>
+            <h3>Weighted Sum</h3>
+            <p>Approximates Pareto frontier by solving weighted single-objective problems across different weight vectors.</p>
+          </div>
+          <div class="matrix-controls">
+            <label>Weight Vectors <input id="numWeightsInput" type="number" min="3" max="20" value="5" /></label>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="weightedRunBtn">Run Method</button>
+        </div>
+        <div class="plot-panel weighted-frontier-panel">
+          <div id="weightedParetoPlot"></div>
+        </div>
+        <div id="weightedResults" class="results-list"></div>
+      </div>
+      
+      <pre id="analyticsOutput" class="code-output"></pre>
+    </section>
+
+    <section id="theory" class="panel">
+      <nav id="theoryTabs" class="theory-tabs" aria-label="Theory topics"></nav>
+      <article id="theoryContent" class="markdown theory-paper"></article>
+      <aside class="formula-card">
+        <h3>Symbolic Model</h3>
+        <div id="derivationOutput" class="derivation-list"></div>
+      </aside>
+    </section>
+
+    <section id="settings" class="panel">
+      <h3>Application Style</h3>
+      <div class="palette-grid">
+        <button class="palette" data-theme="aurora"><span></span>Aurora Lab</button>
+        <button class="palette" data-theme="graphite"><span></span>Graphite Console</button>
+        <button class="palette active" data-theme="paper"><span></span>Minimal Paper</button>
+        <button class="palette" data-theme="signal"><span></span>Signal Violet</button>
+        <button class="palette" data-theme="midnight"><span></span>Midnight</button>
+        <button class="palette" data-theme="sunset"><span></span>Sunset</button>
+        <button class="palette" data-theme="forest"><span></span>Forest</button>
+        <button class="palette" data-theme="ocean"><span></span>Ocean</button>
+      </div>
+      <h3>Scenario Setup</h3>
+      <div class="form-grid">
+        <label>Scenario Name <input id="nameInput" type="text" /></label>
+        <label>Noise Level <input id="noiseInput" type="number" step="0.05" /></label>
+        <label>Interference Coefficient <input id="interferenceInput" type="number" step="0.01" /></label>
+        <label>Alpha Capacity Weight <input id="alphaInput" type="number" step="0.05" /></label>
+        <label>Beta Interference Weight <input id="betaInput" type="number" step="0.05" /></label>
+        <label>Gamma Energy Weight <input id="gammaInput" type="number" step="0.01" /></label>
+        <label>Towers <input id="randomTowers" type="number" min="2" max="12" value="6" /></label>
+        <label>Users <input id="randomUsers" type="number" min="4" max="180" value="42" /></label>
+        <label>Map Width <input id="randomWidth" type="number" value="1000" /></label>
+        <label>Map Height <input id="randomHeight" type="number" value="680" /></label>
+      </div>
+      <div class="toolbar">
+        <label class="check"><input id="coopInput" type="checkbox" /> Cooperative optimization mode</label>
+        <button id="applyScenarioBtn">Apply Settings</button>
+        <button id="saveBtn">Save Scenario</button>
+        <button id="loadListBtn">Refresh Saved Scenarios</button>
+      </div>
+      <div id="scenarioList" class="scenario-list"></div>
+    </section>
+  </main>
+</body>
+</html>
